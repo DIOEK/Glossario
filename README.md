@@ -297,3 +297,31 @@ krbrelayx.py - krbrelayx.py is a Python-based Kerberos relay and unconstrained d
 PetitPotam.py - PetitPotam.py is a Python-based proof-of-concept tool developed by Gilles Lionel (topotam), designed to coerce Windows machines into initiating outbound NTLM authentication attempts against an attacker-controlled host. It exploits functions within the Microsoft Encrypting File System Remote Protocol (MS-EFSRPC), particularly EfsRpcOpenFileRaw, through RPC named pipes such as \PIPE\lsarpc and \PIPE\efsrpc. By supplying a remote UNC path, the tool triggers the target machine to attempt to access that location, generating an authentication request using its machine account credentials. During penetration testing, PetitPotam is particularly useful for authentication coercion attacks, where the generated NTLM authentication can potentially be captured or relayed to services such as LDAP or Active Directory Certificate Services (AD CS), potentially enabling privilege escalation or domain compromise. Its effectiveness depends on the target's patch level, authentication configuration, and relay protections. - https://github.com/topotam/PetitPotam - https://github.com/ly4k/PetitPotam - https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-efsr/08796ba8-01c8-4872-9221-1000ec2eff31 - https://specterops.io/wp-content/uploads/sites/3/2025/04/SPO_NTLM_WhitePaper_Updated.pdf
 
 .theme / .themepack - Windows theme file formats. A .theme file is an INI-based configuration file that defines desktop appearance settings, including colours, wallpapers, cursors, sounds and visual styles. Its [VisualStyles] section can reference an .msstyles file, which contains Windows visual style resources. A .themepack file is a CAB archive that packages a .theme file together with associated resources, such as wallpapers and sounds, for distribution. These formats are relevant to CVE-2023-38146 (ThemeBleed), which exploits vulnerable Windows handling of .msstyles signature verification and DLL loading to achieve code execution. Microsoft – https://learn.microsoft.com/en-us/windows/win32/controls/themesfileformat-overview DEFION – https://defion.security/en/research-labs/getting-system-on-windows-in-style/ Rapid7 – https://www.rapid7.com/db/modules/exploit/windows/fileformat/theme_dll_hijack_cve_2023_38146/
+
+CVE-2023-38146 (ThemeBleed) - A Windows vulnerability involving a Time-of-Check to Time-of-Use (TOCTOU) flaw in the handling of visual style files. Windows verifies the digital signature of a theme verification DLL but does not adequately ensure that the DLL loaded afterwards is the same file that was verified. An attacker can exploit this behaviour to make Windows load a malicious DLL, potentially resulting in arbitrary code execution. - Sources: NVD – CVE-2023-38146, DEFION – Getting SYSTEM on Windows in Style
+
+TOCTOU (Time-of-Check to Time-of-Use) - A type of race condition in which a resource is checked for a particular property, such as its integrity or permissions, but is changed before the application uses it. This can cause an application to trust a resource that is different from the one originally verified. - Source: CWE-367 – Time-of-check Time-of-use (TOCTOU) Race Condition.
+
+Digital Signature Verification - A security mechanism used to verify the authenticity and integrity of a digitally signed file. Windows checks the file's signature to determine whether it was signed by a trusted publisher and whether its contents have been modified. - Source: Microsoft – WinVerifyTrust function.
+
+PE (Portable Executable) - The standard executable file format used by Windows for .exe, .dll and other executable files. It defines the structure Windows uses to load and execute programs and libraries. - Source: Microsoft – PE Format.
+SMB log terminology
+smb2TreeConnect - An SMB2 operation through which a client connects to a shared resource on the server. - Source: Microsoft – SMB2 TREE_CONNECT.
+
+smb2QueryInfo - An SMB2 operation used by a client to request information about a file, directory or other SMB object, such as metadata. It does not necessarily mean the file contents were downloaded. - Source: Microsoft – SMB2 QUERY_INFO.
+
+smb2Read - An SMB2 operation used by a client to read data from an opened file on the server. - Source: Microsoft – SMB2 READ.
+
+smb2Close - An SMB2 operation used to close an opened file or directory handle. - Source: Microsoft – SMB2 CLOSE.
+
+AUTHENTICATE_MESSAGE - An NTLM message sent by the client as part of the authentication process. It contains the authentication response used by the server to validate the client's credentials. - Source: Microsoft – NTLM AUTHENTICATE_MESSAGE.
+
+SMB Share - A network-accessible resource hosted by an SMB server. Clients connect to a share to access its files and folders. In the ThemeBleed PoC, the tb share exposes the files required for the exploitation process. - Source: Microsoft – Server Message Block Protocol.
+
+IPC$ (Inter-Process Communication Share) - A special administrative SMB share used for inter-process communication and certain Windows network operations. It is commonly accessed during SMB connections and authentication. - Source: Microsoft – Server Message Block Protocol.
+
+NTLMv2 - An authentication protocol used by Windows networks. During authentication, the client generates a challenge-response value using its credentials rather than sending its plaintext password over the network. The response can sometimes be captured and subjected to offline password-cracking attempts. - Source: Microsoft – MS-NLMP: NTLM Authentication Protocol.
+
+SMB2 (Server Message Block 2) - The second major version of the SMB protocol, introduced to improve performance and efficiency over SMB1. It supports operations such as connecting to shares, opening files, reading data, retrieving file information and closing file handles. - Source: Microsoft – SMB2 Protocol Specification.
+
+
